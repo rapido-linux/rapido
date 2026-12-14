@@ -265,6 +265,25 @@ INITIATOR_IQNS="iqn.2007-10.com.github:sahlberg:libiscsi:iscsi-test \
 #RBD_USB_SRC=""
 #################################
 
+##### cut/lioness_usb_das.sh #####
+# LIONESS_SRC should correspond to a checkout of
+# https://github.com/ddiss/lioness. The lioness daemon is built from it.
+# The VM requires KERNEL_SRC to be built with CONFIG_USB_DUMMY_HCD, see
+# kernel/lioness_usb_das.config and tools/lioness_usb_das_kernel.sh.
+# QEMU_EXTRA_ARGS must attach an emulated SD card, ex:
+# "-drive id=lioness,file=/path/to/emmc.img,if=none,format=raw
+#  -device sdhci-pci -device sd-card,drive=lioness"
+# tools/lioness_usb_das_test.sh sets this up and runs all scenarios.
+# e.g. LIONESS_SRC="/home/me/lioness"
+#LIONESS_SRC=""
+# Optional autorun settings:
+# LIONESS_DAS_MODE: auto, firstboot, unlock or unlock-badpw
+# LIONESS_DAS_PASSWORD: password used to derive the dm-crypt key
+# LIONESS_DAS_IMG_SIZE: exFAT disk.img size (default 256M)
+# LIONESS_DAS_SHELL: if set, drop to a shell instead of powering off
+#LIONESS_DAS_MODE="auto"
+#################################
+
 ######## cut/tcmu_*.sh ########
 # TCMU_RUNNER_SRC should correspond to a checkout and build of
 # https://github.com/open-iscsi/tcmu-runner
