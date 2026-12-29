@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: (LGPL-2.1 OR LGPL-3.0)
-# Copyright (C) SUSE LLC 2017-2023, all rights reserved.
+# Copyright (C) SUSE S.A. 2017-2026, all rights reserved.
 
 _vm_ar_env_check || exit 1
 
@@ -9,11 +9,8 @@ set -x
 modprobe zram num_devices="1" || _fatal "failed to load zram module"
 _vm_ar_dyn_debug_enable
 
-# use a non-configurable UID/GID for now
-cifs_xid="579120"
-echo "${CIFS_USER}:x:${cifs_xid}:${cifs_xid}:Samba user:/:/sbin/nologin" \
-	>> /etc/passwd
-echo "${CIFS_USER}:x:${cifs_xid}:" >> /etc/group
+# 579120 = arbitrary UID/GID for CIFS_USER
+_samba_etc_passwd_group_init "$CIFS_USER" "579120"
 
 echo "${FSTESTS_ZRAM_SIZE:-1G}" > /sys/block/zram0/disksize \
 	|| _fatal "failed to set zram disksize"
