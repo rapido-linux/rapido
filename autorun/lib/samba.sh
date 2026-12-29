@@ -31,3 +31,21 @@ _samba_paths_init() {
 	done < <(smbd -b -s "$conf_file") \
 		|| _fatal "failed to get smbd build options"
 }
+
+_samba_etc_passwd_group_init() {
+	local samba_user="$1"
+	local samba_xid="$2"
+
+	cat > /etc/passwd <<EOF
+root:x:0:0:root:/root:/bin/bash
+daemon:x:2:2:daemon:/:/enoent
+nobody:x:65534:65534:nobody:/:/enoent
+${samba_user}:x:${samba_xid}:${samba_xid}:Samba user:/:/enoent
+EOF
+	cat > /etc/group << EOF
+root:x:0:
+daemon:x:2:
+nobody:x:65534:
+${samba_user}:x:${samba_xid}:
+EOF
+}
