@@ -48,6 +48,8 @@ const RAPIDO_INIT_PATH: &str = "target/release/rapido-init";
 // FIXME: don't assume cwd location
 const RAPIDO_BASH_RC_PATH: &str = "vm_autorun.env";
 
+// ELF runpath entries can carry multiple separated paths
+const RUNPATH_SEPARATOR: char = ':';
 const GATHER_ITEM_IGNORE_PARENT: u32 = 1 << 0;
 
 // Don't print debug messages on release builds...
@@ -254,13 +256,20 @@ fn elf_deps(
     };
 
     // get full list of runpaths first
-    let runpaths: Vec<String> = runpath_offs
-        .into_iter()
-        .filter_map(|o| match dynsyms_strs.get(o) {
-            Err(_) => None,
-            Ok(s) => Some(s.to_string()),
-        })
-        .collect();
+    let mut runpaths: Vec<String> = vec![];
+    for off in runpath_offs {
+        match dynsyms_strs.get(off) {
+            Err(e) => {
+                eprintln!("{:?} ignoring failed ELF runpath at {}: {:?}", path, off, e);
+            }
+            Ok(s) => {
+                dout!("{:?} ELF runpath: {:?}", path, s);
+                // runpaths can carry multiple entries with separator
+                let mut v = s.split(RUNPATH_SEPARATOR).map(str::to_string).collect();
+                runpaths.append(&mut v);
+            }
+        };
+    }
 
     for str_off in needed_offs {
         match dynsyms_strs.get(str_off) {
